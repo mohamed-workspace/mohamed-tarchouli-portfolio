@@ -65,13 +65,24 @@ $projects = [
     ],
 ];
 
-// CERTIFICATS : pour en ajouter un, copiez une ligne et changez les valeurs.
+// CERTIFICATS : pour en ajouter un, copiez un bloc et changez les valeurs.
+//  - 'image' : nom du fichier placé dans public/images/ (ex: python-essentials-1.png)
+//  - 'badge' : lien pour voir le badge en ligne (Credly...). Laissez '' pour un
+//              certificat papier : seule l'image sera affichée, sans lien.
 $certificates = [
     [
-        'title'  => 'Python Essentials 1',
-        'issuer' => 'Délivré par Cisco',
-        'url'    => 'https://www.credly.com/badges/aebb6a10-3013-4a90-9cd5-0aefd840399f/linked_in_profile',
+        'title' => 'Python Essentials 1',
+        'desc'  => 'Certification Cisco sur les bases de Python : variables, boucles, fonctions et structures de données.',
+        'image' => 'python-essentials-1.png',
+        'badge' => 'https://www.credly.com/badges/aebb6a10-3013-4a90-9cd5-0aefd840399f/linked_in_profile',
     ],
+    // Exemple d'un certificat papier (image seule, sans lien) :
+    // [
+    //     'title' => 'Nom du certificat',
+    //     'desc'  => 'Courte description.',
+    //     'image' => 'mon-certificat.jpg',
+    //     'badge' => '',
+    // ],
 ];
 
 // COMPÉTENCES : groupes affichés dans la section "Compétences".
@@ -479,6 +490,57 @@ $pageTitle = $currentDir !== null
   .project.soon{border-style:dashed;border-color:var(--g4);color:var(--g3);}
   .project.soon:hover{background:var(--white);color:var(--g3);}
 
+  /* Certificats : cartes avec image + fenêtre d'aperçu */
+  .certs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+  .cert{display:flex;flex-direction:column;background:var(--white);border:1.5px solid var(--black);overflow:hidden;}
+  .cert-thumb{
+    position:relative;aspect-ratio:16/10;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--g1);color:var(--g4);border-bottom:1.5px solid var(--black);
+  }
+  .cert-thumb .ic{width:2.6rem;height:2.6rem;}
+  .cert-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--g1);transition:transform .4s ease;}
+  .cert:hover .cert-thumb img{transform:scale(1.04);}
+  .cert-body{flex:1;padding:22px 24px 24px;transition:background .25s,color .25s;}
+  .cert-body h3{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:1.5rem;}
+  .cert-body p{margin:10px 0 0;color:var(--g3);transition:color .25s;}
+  .cert-body .go{width:1.2em;height:1.2em;transition:transform .25s;}
+  .cert:hover .cert-body{background:var(--black);color:var(--white);}
+  .cert:hover .cert-body p{color:var(--g4);}
+  .cert:hover .go{transform:scale(1.18);}
+
+  .cert-dialog{
+    padding:0;border:0;width:min(940px,94vw);max-width:none;max-height:92vh;overflow:auto;
+    background:var(--white);color:var(--black);
+  }
+  .cert-dialog::backdrop{background:rgba(0,0,0,.82);}
+  .cert-dialog[open]{animation:dialog-in .3s cubic-bezier(.2,.7,.2,1);}
+  .cert-dialog[open]::backdrop{animation:fade-in .3s ease;}
+  @keyframes dialog-in{from{opacity:0;transform:translateY(16px) scale(.97);}to{opacity:1;transform:none;}}
+  @keyframes fade-in{from{opacity:0;}}
+  body:has(.cert-dialog[open]){overflow:hidden;}
+  .cd-inner{position:relative;}
+  .cd-close{
+    position:absolute;top:12px;right:12px;z-index:1;width:42px;height:42px;
+    display:flex;align-items:center;justify-content:center;
+    border:1.5px solid var(--black);border-radius:50%;background:var(--white);color:var(--black);
+    cursor:pointer;transition:background .2s,color .2s;
+  }
+  .cd-close:hover{background:var(--black);color:var(--white);}
+  .cd-media{display:flex;justify-content:center;background:var(--g1);}
+  .cd-media[hidden]{display:none;}
+  .cd-media img{display:block;max-width:100%;max-height:68vh;object-fit:contain;}
+  .cd-text{padding:24px 28px 28px;border-top:1.5px solid var(--black);}
+  .cd-text h3{font-size:1.8rem;}
+  .cd-text p{margin:10px 0 0;max-width:62ch;color:var(--g3);}
+  .cd-badge{
+    display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:12px 22px;
+    border:1.5px solid var(--black);border-radius:999px;font-weight:500;
+    transition:background .2s,color .2s;
+  }
+  .cd-badge[hidden]{display:none;}
+  .cd-badge:hover{background:var(--black);color:var(--white);}
+
   /* Modules */
   .empty{color:var(--g3);padding:24px 0;}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;}
@@ -587,6 +649,8 @@ $pageTitle = $currentDir !== null
     .rise{animation:none;opacity:1;transform:none;}
     .links,.links a,.menu-toggle span{transition:none !important;}
     .avatar-hint,.avatar-hint .ic,.typed::after{animation:none;}
+    .cert-dialog[open],.cert-dialog[open]::backdrop{animation:none;}
+    .cert-thumb img{transition:none;}
     .avatar-hint{opacity:1;}
   }
 </style>
@@ -609,6 +673,8 @@ $pageTitle = $currentDir !== null
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
   <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
   <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
   <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
@@ -731,17 +797,47 @@ $pageTitle = $currentDir !== null
       <div class="section-head">
         <h2>Certificats</h2>
       </div>
-      <div class="projects">
-        <?php foreach ($certificates as $c): ?>
-          <a class="project" href="<?= htmlspecialchars($c['url']) ?>" target="_blank" rel="noopener">
-            <h3>
-              <span><?= htmlspecialchars($c['title']) ?></span>
-              <?= str_replace('class="ic"', 'class="ic go"', ic('arrow-up-right')) ?>
-            </h3>
-            <p><?= htmlspecialchars($c['issuer']) ?></p>
+      <div class="certs">
+        <?php foreach ($certificates as $c):
+          $imgUrl = !empty($c['image']) ? '/images/' . rawurlencode($c['image']) : '';
+          $badge  = $c['badge'] ?? '';
+          // Sans JavaScript, la carte ouvre simplement l'image (ou le badge).
+          $href   = $imgUrl !== '' ? $imgUrl : ($badge !== '' ? $badge : '#');
+        ?>
+          <a class="cert" href="<?= htmlspecialchars($href) ?>" target="_blank" rel="noopener"
+             data-title="<?= htmlspecialchars($c['title']) ?>"
+             data-desc="<?= htmlspecialchars($c['desc'] ?? '') ?>"
+             data-img="<?= htmlspecialchars($imgUrl) ?>"
+             data-badge="<?= htmlspecialchars($badge) ?>">
+            <div class="cert-thumb">
+              <?= ic('award') ?>
+              <?php if ($imgUrl !== ''): ?>
+                <img src="<?= htmlspecialchars($imgUrl) ?>" alt="<?= htmlspecialchars($c['title']) ?>" loading="lazy" onerror="this.remove()">
+              <?php endif; ?>
+            </div>
+            <div class="cert-body">
+              <h3>
+                <span><?= htmlspecialchars($c['title']) ?></span>
+                <?= str_replace('class="ic"', 'class="ic go"', ic('maximize')) ?>
+              </h3>
+              <?php if (!empty($c['desc'])): ?><p><?= htmlspecialchars($c['desc']) ?></p><?php endif; ?>
+            </div>
           </a>
         <?php endforeach; ?>
       </div>
+
+      <!-- Fenêtre d'aperçu d'un certificat -->
+      <dialog class="cert-dialog" id="cert-dialog" aria-labelledby="cd-title">
+        <div class="cd-inner">
+          <button class="cd-close" type="button" aria-label="Fermer"><?= ic('x') ?></button>
+          <div class="cd-media" hidden><img class="cd-img" alt=""></div>
+          <div class="cd-text">
+            <h3 id="cd-title" class="cd-title"></h3>
+            <p class="cd-desc"></p>
+            <a class="cd-badge" target="_blank" rel="noopener" hidden>Voir le badge en ligne <?= ic('arrow-up-right') ?></a>
+          </div>
+        </div>
+      </dialog>
     </div>
   </section>
 
@@ -777,7 +873,7 @@ $pageTitle = $currentDir !== null
       </div>
       <ul class="contact-list">
         <li><a href="mailto:mohamed.tarchouli.contact@gmail.com"><?= ic('mail') ?><span class="label">Email</span><span class="value">mohamed.tarchouli.contact@gmail.com</span><?= str_replace('class="ic"', 'class="ic go"', ic('arrow-up-right')) ?></a></li>
-        <li><a href="tel:0636211910"><?= ic('phone') ?><span class="label">Téléphone</span><span class="value">06 36 21 19 10</span><?= str_replace('class="ic"', 'class="ic go"', ic('arrow-up-right')) ?></a></li>
+        <li><a href="tel:0600000000"><?= ic('phone') ?><span class="label">Téléphone</span><span class="value">06 00 00 00 00</span></a></li>
         <li><a href="https://github.com/mohamed-workspace" target="_blank" rel="noopener"><?= ic('github') ?><span class="label">GitHub</span><span class="value">mohamed-workspace</span><?= str_replace('class="ic"', 'class="ic go"', ic('arrow-up-right')) ?></a></li>
         <li><a href="https://linkedin.com/in/mohamed-tarchouli-691583403?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" target="_blank" rel="noopener"><?= ic('linkedin') ?><span class="label">LinkedIn</span><span class="value">Mohamed Tarchouli</span><?= str_replace('class="ic"', 'class="ic go"', ic('arrow-up-right')) ?></a></li>
       </ul>
@@ -921,6 +1017,39 @@ $pageTitle = $currentDir !== null
     setTimeout(tick, delay);
   }
   setTimeout(tick, 2600);
+})();
+
+// Certificats : un clic ouvre l'image (et le lien vers le badge s'il existe)
+(function () {
+  var dlg = document.getElementById('cert-dialog');
+  var cards = document.querySelectorAll('.cert');
+  if (!dlg || !cards.length || typeof dlg.showModal !== 'function') return;
+  var media = dlg.querySelector('.cd-media');
+  var img = dlg.querySelector('.cd-img');
+  var title = dlg.querySelector('.cd-title');
+  var desc = dlg.querySelector('.cd-desc');
+  var badge = dlg.querySelector('.cd-badge');
+
+  img.addEventListener('error', function () { media.hidden = true; });
+
+  cards.forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      e.preventDefault();
+      var src = card.getAttribute('data-img');
+      var link = card.getAttribute('data-badge');
+      title.textContent = card.getAttribute('data-title') || '';
+      desc.textContent = card.getAttribute('data-desc') || '';
+      desc.hidden = !desc.textContent;
+      img.alt = title.textContent;
+      if (src) { img.src = src; media.hidden = false; }
+      else { img.removeAttribute('src'); media.hidden = true; }
+      if (link) { badge.href = link; badge.hidden = false; }
+      else { badge.removeAttribute('href'); badge.hidden = true; }
+      dlg.showModal();
+    });
+  });
+  dlg.querySelector('.cd-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 })();
 
 // Menu mobile : ouvre / ferme le panneau
