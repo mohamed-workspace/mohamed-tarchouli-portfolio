@@ -458,12 +458,6 @@ if ($view === 'cert') {
   .btn.ghost:hover{background:var(--white);color:var(--black);border-color:var(--white);}
   .btn.cv-btn{position:relative;isolation:isolate;overflow:hidden;border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.07);color:var(--white);}
   .btn.cv-btn:hover{background:var(--white);color:var(--black);border-color:var(--white);}
-  .cv-btn .ash{width:34px;height:24px;margin-left:2px;overflow:visible;flex:0 0 auto;}
-  .cv-btn .ash-line{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;opacity:.72;}
-  .cv-btn .ash-dust{fill:currentColor;opacity:.78;transform-box:fill-box;transform-origin:center;animation:ash-drift 3.2s ease-in-out infinite;}
-  .cv-btn .ash-dust:nth-of-type(2){animation-delay:-1.1s;}
-  .cv-btn .ash-dust:nth-of-type(3){animation-delay:-2.1s;}
-  @keyframes ash-drift{0%,100%{transform:translate(0,2px);opacity:.35;}50%{transform:translate(3px,-2px);opacity:.9;}}
 
   .avatar{
     position:relative;flex:0 0 auto;overflow:hidden;
@@ -696,7 +690,6 @@ if ($view === 'cert') {
     .rise{animation:none;opacity:1;transform:none;}
     .links,.links a,.menu-toggle span{transition:none !important;}
     .avatar-hint,.avatar-hint .ic,.typed::after{animation:none;}
-    .cv-btn .ash-dust{animation:none;}
     .cert-thumb img{transition:none;}
     .avatar-hint{opacity:1;}
   }
@@ -763,10 +756,6 @@ if ($view === 'cert') {
         <a class="btn ghost" href="#contact"><?= ic('mail') ?>Me contacter</a>
         <a class="btn cv-btn" href="/files/<?= rawurlencode('CV_MOHAMED_TARCHOULI.pdf') ?>" download="CV_Mohamed_Tarchouli.pdf">
           <?= ic('download') ?>Télécharger mon CV
-          <svg class="ash" viewBox="0 0 44 28" aria-hidden="true" focusable="false">
-            <path class="ash-line" d="M2 9c8-5 13 5 21 0s11-3 18-6M1 17c7-4 12 4 19 0s12-2 19-5M8 24c5-3 9 2 14 0s8-1 12-3"/>
-            <circle class="ash-dust" cx="34" cy="13" r="1.25"/><circle class="ash-dust" cx="27" cy="5" r=".9"/><circle class="ash-dust" cx="39" cy="22" r=".8"/>
-          </svg>
         </a>
       </div>
     </div>
