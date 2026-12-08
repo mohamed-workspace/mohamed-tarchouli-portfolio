@@ -65,23 +65,42 @@ $projects = [
     ],
 ];
 
-// CERTIFICATS : pour en ajouter un, copiez un bloc et changez les valeurs.
-//  - 'image' : nom du fichier placé dans public/images/ (ex: python-essentials-1.png)
-//  - 'badge' : lien pour voir le badge en ligne (Credly...). Laissez '' pour un
-//              certificat papier : seule l'image sera affichée, sans lien.
+// CERTIFICATS : une liste. Chaque élément = une carte sur la page d'accueil
+// ET une page complète (index.php?certificat=<slug>).
+//  - 'slug'   : identifiant dans l'adresse de la page (lettres minuscules, chiffres, tirets)
+//  - 'title'  : nom du certificat
+//  - 'short'  : petite description (affichée sur la carte)
+//  - 'desc'   : description complète (affichée sur la page du certificat)
+//  - 'skills' : liste des compétences acquises (une ligne par compétence)
+//  - 'image'  : nom du fichier placé dans public/images/ (ex: python-essentials-1.png)
+//  - 'badge'  : lien pour voir le certificat en ligne (Credly...). Laissez ''
+//               pour un certificat papier : l'image seule, sans bouton de lien.
 $certificates = [
     [
-        'title' => 'Python Essentials 1',
-        'desc'  => 'Certification Cisco sur les bases de Python : variables, boucles, fonctions et structures de données.',
-        'image' => 'python-essentials-1.png',
-        'badge' => 'https://www.credly.com/badges/aebb6a10-3013-4a90-9cd5-0aefd840399f/linked_in_profile',
+        'slug'   => 'python-essentials-1',
+        'title'  => 'Python Essentials 1',
+        'short'  => 'Certification Cisco sur les bases de la programmation en Python.',
+        'desc'   => 'Certification délivrée par Cisco qui valide les fondamentaux de la programmation avec Python : écrire, tester et corriger de petits programmes.',
+        'skills' => [
+            'Variables, types de données et opérateurs',
+            'Entrées et sorties (input, print)',
+            'Conditions (if, elif, else)',
+            'Boucles (while, for)',
+            'Listes, tuples et dictionnaires',
+            'Fonctions',
+        ],
+        'image'  => '/images/python-essentials-1.png',
+        'badge'  => 'https://www.credly.com/badges/aebb6a10-3013-4a90-9cd5-0aefd840399f/linked_in_profile',
     ],
     // Exemple d'un certificat papier (image seule, sans lien) :
     // [
-    //     'title' => 'Nom du certificat',
-    //     'desc'  => 'Courte description.',
-    //     'image' => 'mon-certificat.jpg',
-    //     'badge' => '',
+    //     'slug'   => 'mon-certificat',
+    //     'title'  => 'Nom du certificat',
+    //     'short'  => 'Petite description.',
+    //     'desc'   => 'Description complète.',
+    //     'skills' => ['Compétence 1', 'Compétence 2'],
+    //     'image'  => 'mon-certificat.jpg',
+    //     'badge'  => '',
     // ],
 ];
 
@@ -268,6 +287,15 @@ $meta = loadMeta();
 $currentCode = isset($_GET['matiere']) ? safeSegment($_GET['matiere']) : null;
 $currentDir = $currentCode ? matiereDir($currentCode) : null;
 
+// Page d'un certificat : index.php?certificat=<slug>
+$currentCert = null;
+if (isset($_GET['certificat'])) {
+    foreach ($certificates as $c) {
+        if ($c['slug'] === $_GET['certificat']) { $currentCert = $c; break; }
+    }
+}
+$view = $currentCert !== null ? 'cert' : ($currentDir !== null ? 'module' : 'home');
+
 // $rootExercices  = fichiers directement dans le dossier de la matière
 // $subfolders     = [ ['name' => 'uml', 'files' => [...]], ['name' => 'figma', 'files' => [...]] ]
 $rootExercices = [];
@@ -287,9 +315,13 @@ if ($currentDir !== null) {
 }
 
 $matieres = listMatieres();
-$pageTitle = $currentDir !== null
-    ? htmlspecialchars($currentCode) . ' — Mohamed Tarchouli'
-    : 'Mohamed Tarchouli — Stagiaire en développement web full stack';
+if ($view === 'cert') {
+    $pageTitle = htmlspecialchars($currentCert['title']) . ' — Mohamed Tarchouli';
+} elseif ($view === 'module') {
+    $pageTitle = htmlspecialchars($currentCode) . ' — Mohamed Tarchouli';
+} else {
+    $pageTitle = 'Mohamed Tarchouli — Stagiaire en développement web full stack';
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -509,37 +541,26 @@ $pageTitle = $currentDir !== null
   .cert:hover .cert-body p{color:var(--g4);}
   .cert:hover .go{transform:scale(1.18);}
 
-  .cert-dialog{
-    padding:0;border:0;width:min(940px,94vw);max-width:none;max-height:92vh;overflow:auto;
-    background:var(--white);color:var(--black);
+  /* Page d'un certificat */
+  .cert-page{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:start;}
+  .cert-page-media{
+    position:relative;display:block;min-height:260px;overflow:hidden;
+    background:var(--g1);border:1.5px solid var(--black);color:var(--g4);
   }
-  .cert-dialog::backdrop{background:rgba(0,0,0,.82);}
-  .cert-dialog[open]{animation:dialog-in .3s cubic-bezier(.2,.7,.2,1);}
-  .cert-dialog[open]::backdrop{animation:fade-in .3s ease;}
-  @keyframes dialog-in{from{opacity:0;transform:translateY(16px) scale(.97);}to{opacity:1;transform:none;}}
-  @keyframes fade-in{from{opacity:0;}}
-  body:has(.cert-dialog[open]){overflow:hidden;}
-  .cd-inner{position:relative;}
-  .cd-close{
-    position:absolute;top:12px;right:12px;z-index:1;width:42px;height:42px;
-    display:flex;align-items:center;justify-content:center;
-    border:1.5px solid var(--black);border-radius:50%;background:var(--white);color:var(--black);
-    cursor:pointer;transition:background .2s,color .2s;
-  }
-  .cd-close:hover{background:var(--black);color:var(--white);}
-  .cd-media{display:flex;justify-content:center;background:var(--g1);}
-  .cd-media[hidden]{display:none;}
-  .cd-media img{display:block;max-width:100%;max-height:68vh;object-fit:contain;}
-  .cd-text{padding:24px 28px 28px;border-top:1.5px solid var(--black);}
-  .cd-text h3{font-size:1.8rem;}
-  .cd-text p{margin:10px 0 0;max-width:62ch;color:var(--g3);}
-  .cd-badge{
-    display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:12px 22px;
+  .cert-page-media > .ic{position:absolute;top:50%;left:50%;width:4rem;height:4rem;transform:translate(-50%,-50%);}
+  .cert-page-media img{position:relative;display:block;width:100%;height:auto;background:var(--g1);}
+  .cert-page-title{font-size:clamp(2rem,4.5vw,3.2rem);}
+  .cert-page-desc{margin:16px 0 0;color:var(--g3);}
+  .cert-page h3{font-size:1.3rem;margin:34px 0 14px;}
+  .skill-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--g2);}
+  .skill-list li{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--g2);}
+  .skill-list .ic{width:1.1em;height:1.1em;}
+  .btn-badge{
+    display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:14px 26px;
     border:1.5px solid var(--black);border-radius:999px;font-weight:500;
-    transition:background .2s,color .2s;
+    background:var(--black);color:var(--white);transition:background .2s,color .2s;
   }
-  .cd-badge[hidden]{display:none;}
-  .cd-badge:hover{background:var(--black);color:var(--white);}
+  .btn-badge:hover{background:var(--white);color:var(--black);}
 
   /* Modules */
   .empty{color:var(--g3);padding:24px 0;}
@@ -607,6 +628,7 @@ $pageTitle = $currentDir !== null
     .avatar{width:150px;font-size:2.6rem;}
     .section{padding:72px 0;}
     .about{grid-template-columns:1fr;gap:24px;}
+    .cert-page{grid-template-columns:1fr;gap:32px;}
   }
   @media (max-width:960px){
     .menu-toggle{display:block;}
@@ -649,7 +671,6 @@ $pageTitle = $currentDir !== null
     .rise{animation:none;opacity:1;transform:none;}
     .links,.links a,.menu-toggle span{transition:none !important;}
     .avatar-hint,.avatar-hint .ic,.typed::after{animation:none;}
-    .cert-dialog[open],.cert-dialog[open]::backdrop{animation:none;}
     .cert-thumb img{transition:none;}
     .avatar-hint{opacity:1;}
   }
@@ -673,8 +694,8 @@ $pageTitle = $currentDir !== null
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
   <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
   <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
-  <symbol id="i-maximize" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
   <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
@@ -696,7 +717,7 @@ $pageTitle = $currentDir !== null
   </div>
 </nav>
 
-<?php if ($currentDir === null): ?>
+<?php if ($view === 'home'): ?>
 
 <!-- ======================= ACCUEIL ======================= -->
 <header class="hero" id="accueil">
@@ -800,15 +821,8 @@ $pageTitle = $currentDir !== null
       <div class="certs">
         <?php foreach ($certificates as $c):
           $imgUrl = !empty($c['image']) ? '/images/' . rawurlencode($c['image']) : '';
-          $badge  = $c['badge'] ?? '';
-          // Sans JavaScript, la carte ouvre simplement l'image (ou le badge).
-          $href   = $imgUrl !== '' ? $imgUrl : ($badge !== '' ? $badge : '#');
         ?>
-          <a class="cert" href="<?= htmlspecialchars($href) ?>" target="_blank" rel="noopener"
-             data-title="<?= htmlspecialchars($c['title']) ?>"
-             data-desc="<?= htmlspecialchars($c['desc'] ?? '') ?>"
-             data-img="<?= htmlspecialchars($imgUrl) ?>"
-             data-badge="<?= htmlspecialchars($badge) ?>">
+          <a class="cert" href="index.php?certificat=<?= urlencode($c['slug']) ?>">
             <div class="cert-thumb">
               <?= ic('award') ?>
               <?php if ($imgUrl !== ''): ?>
@@ -818,26 +832,13 @@ $pageTitle = $currentDir !== null
             <div class="cert-body">
               <h3>
                 <span><?= htmlspecialchars($c['title']) ?></span>
-                <?= str_replace('class="ic"', 'class="ic go"', ic('maximize')) ?>
+                <?= str_replace('class="ic"', 'class="ic go"', ic('arrow-right')) ?>
               </h3>
-              <?php if (!empty($c['desc'])): ?><p><?= htmlspecialchars($c['desc']) ?></p><?php endif; ?>
+              <?php if (!empty($c['short'])): ?><p><?= htmlspecialchars($c['short']) ?></p><?php endif; ?>
             </div>
           </a>
         <?php endforeach; ?>
       </div>
-
-      <!-- Fenêtre d'aperçu d'un certificat -->
-      <dialog class="cert-dialog" id="cert-dialog" aria-labelledby="cd-title">
-        <div class="cd-inner">
-          <button class="cd-close" type="button" aria-label="Fermer"><?= ic('x') ?></button>
-          <div class="cd-media" hidden><img class="cd-img" alt=""></div>
-          <div class="cd-text">
-            <h3 id="cd-title" class="cd-title"></h3>
-            <p class="cd-desc"></p>
-            <a class="cd-badge" target="_blank" rel="noopener" hidden>Voir le badge en ligne <?= ic('arrow-up-right') ?></a>
-          </div>
-        </div>
-      </dialog>
     </div>
   </section>
 
@@ -873,12 +874,62 @@ $pageTitle = $currentDir !== null
       </div>
       <ul class="contact-list">
         <li><a href="mailto:mohamed.tarchouli.contact@gmail.com"><?= ic('mail') ?><span class="label">Email</span><span class="value">mohamed.tarchouli.contact@gmail.com</span><?= str_replace('class="ic"', 'class="ic go"', ic('arrow-up-right')) ?></a></li>
-        <li><a href="tel:0600000000"><?= ic('phone') ?><span class="label">Téléphone</span><span class="value">06 00 00 00 00</span></a></li>
+        <li><a href="tel:0636211910"><?= ic('phone') ?><span class="label">Téléphone</span><span class="value">06 36 21 19 10</span><?= str_replace('class="ic"', 'class="ic go"', ic('arrow-up-right')) ?></a></li>
         <li><a href="https://github.com/mohamed-workspace" target="_blank" rel="noopener"><?= ic('github') ?><span class="label">GitHub</span><span class="value">mohamed-workspace</span><?= str_replace('class="ic"', 'class="ic go"', ic('arrow-up-right')) ?></a></li>
         <li><a href="https://linkedin.com/in/mohamed-tarchouli-691583403?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" target="_blank" rel="noopener"><?= ic('linkedin') ?><span class="label">LinkedIn</span><span class="value">Mohamed Tarchouli</span><?= str_replace('class="ic"', 'class="ic go"', ic('arrow-up-right')) ?></a></li>
       </ul>
     </div>
   </section>
+
+</main>
+
+<?php elseif ($view === 'cert'):
+  $c      = $currentCert;
+  $imgUrl = !empty($c['image']) ? '/images/' . rawurlencode($c['image']) : '';
+  $badge  = $c['badge'] ?? '';
+?>
+
+<!-- ======================= PAGE D'UN CERTIFICAT ======================= -->
+<header class="hero mini">
+  <div class="hero-inner">
+    <h1 class="rise">Certificat</h1>
+  </div>
+</header>
+
+<main class="page">
+
+  <a class="back" href="index.php#certificats"><?= ic('arrow-left') ?>Tous les certificats</a>
+
+  <article class="cert-page">
+    <?php if ($imgUrl !== ''): ?>
+      <a class="cert-page-media" href="<?= htmlspecialchars($imgUrl) ?>" target="_blank" rel="noopener" aria-label="Ouvrir l'image en taille réelle">
+        <?= ic('award') ?>
+        <img src="<?= htmlspecialchars($imgUrl) ?>" alt="<?= htmlspecialchars($c['title']) ?>" onerror="this.remove()">
+      </a>
+    <?php else: ?>
+      <div class="cert-page-media"><?= ic('award') ?></div>
+    <?php endif; ?>
+
+    <div class="cert-page-info">
+      <h2 class="cert-page-title"><?= htmlspecialchars($c['title']) ?></h2>
+      <?php if (!empty($c['desc'])): ?>
+        <p class="cert-page-desc"><?= htmlspecialchars($c['desc']) ?></p>
+      <?php endif; ?>
+
+      <?php if (!empty($c['skills'])): ?>
+        <h3>Compétences acquises</h3>
+        <ul class="skill-list">
+          <?php foreach ($c['skills'] as $sk): ?>
+            <li><?= ic('check') ?><span><?= htmlspecialchars($sk) ?></span></li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+
+      <?php if ($badge !== ''): ?>
+        <a class="btn-badge" href="<?= htmlspecialchars($badge) ?>" target="_blank" rel="noopener">Voir le certificat en ligne <?= ic('arrow-up-right') ?></a>
+      <?php endif; ?>
+    </div>
+  </article>
 
 </main>
 
@@ -1017,39 +1068,6 @@ $pageTitle = $currentDir !== null
     setTimeout(tick, delay);
   }
   setTimeout(tick, 2600);
-})();
-
-// Certificats : un clic ouvre l'image (et le lien vers le badge s'il existe)
-(function () {
-  var dlg = document.getElementById('cert-dialog');
-  var cards = document.querySelectorAll('.cert');
-  if (!dlg || !cards.length || typeof dlg.showModal !== 'function') return;
-  var media = dlg.querySelector('.cd-media');
-  var img = dlg.querySelector('.cd-img');
-  var title = dlg.querySelector('.cd-title');
-  var desc = dlg.querySelector('.cd-desc');
-  var badge = dlg.querySelector('.cd-badge');
-
-  img.addEventListener('error', function () { media.hidden = true; });
-
-  cards.forEach(function (card) {
-    card.addEventListener('click', function (e) {
-      e.preventDefault();
-      var src = card.getAttribute('data-img');
-      var link = card.getAttribute('data-badge');
-      title.textContent = card.getAttribute('data-title') || '';
-      desc.textContent = card.getAttribute('data-desc') || '';
-      desc.hidden = !desc.textContent;
-      img.alt = title.textContent;
-      if (src) { img.src = src; media.hidden = false; }
-      else { img.removeAttribute('src'); media.hidden = true; }
-      if (link) { badge.href = link; badge.hidden = false; }
-      else { badge.removeAttribute('href'); badge.hidden = true; }
-      dlg.showModal();
-    });
-  });
-  dlg.querySelector('.cd-close').addEventListener('click', function () { dlg.close(); });
-  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 })();
 
 // Menu mobile : ouvre / ferme le panneau
