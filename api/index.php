@@ -89,8 +89,25 @@ $certificates = [
             'Listes, tuples et dictionnaires',
             'Fonctions',
         ],
-        'image'  => '/images/python-essentials-1.png',
+        'image'  => 'python-essentials-1.png',
         'badge'  => 'https://www.credly.com/badges/aebb6a10-3013-4a90-9cd5-0aefd840399f/linked_in_profile',
+    ],
+    [
+        'slug'   => 'Certificat-participation-Digitex-Hackathon',
+        'title'  => 'Certificat de participation à Digitex Hackathon',
+        'short'  => "Certificat de participation au Digitex Hackathon (2–4 novembre 2026), organisé dans le cadre du programme INNOVERT avec l'Ambassade d'Espagne au Maroc, sur le thème du textile et de l'innovation numérique.",
+        'desc'   => "attestation de participation au Digitex Hackathon, une compétition entrepreneuriale organisée du 2 au 4 novembre 2026 sous le thème « Le textile et l'innovation numérique : de nouveaux horizons pour l'entrepreneuriat ». Cet événement s'est déroulé dans le cadre du programme INNOVERT, avec le soutien de l'Ambassade d'Espagne au Maroc, de la Coopération espagnole, d'AKL 360 et de la Fundación Cideal de coopération et de recherche. L'attestation est signée par Nora Bouhorma Aknin, coordinatrice des programmes au Maroc.
+        La compétition comprenait une formation intensive de trois jours sur le processus entrepreneurial, de l'idée au pitch convaincant. Au cours de ces trois jours, nous avons travaillé en équipe sur un projet innovant à la croisée du secteur textile et des solutions numériques, puis nous l'avons présenté devant un jury. Ce travail a été récompensé par la 3ᵉ place du hackathon.",
+        'skills' => [
+            'Pitching',
+            'Business Model Canvas',
+            'Innovation',
+            'Gestion de projet',
+            "Planification d'entreprise (business planning)",
+            'Techniques de présentation orale',
+            "Travail d'équipe"
+        ],
+        'image'  => 'digitex-hackathon-innovert.jpg'
     ],
     // Exemple d'un certificat papier (image seule, sans lien) :
     // [
