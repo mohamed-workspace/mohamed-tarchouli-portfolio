@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 2vw;
+        }
+
+        .big_container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: rgb(235, 234, 234);
+            height: 450px;
+            width: 75vw;
+            border-radius: 12px;
+        }
+
+        .div1 {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 10vw;
+        }
+
+        .span1 {
+            background-color: rgb(151, 147, 147);
+            padding: 30px;
+            border-radius: 50%;
+            width: 7vw;
+            height: 7vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5vw;
+        }
+
+        .div2 {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            width: 75%;
+            font-size: 3vw;
+            border: solid 1px black;
+            border-radius: 6px;
+            height: 5vw;
+            margin-top: 2vw;
+            padding: 2vw;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 7vw;
+        }
+
+        .btn {
+            background-color: rgb(245, 199, 199);
+            padding: 30px;
+            border-radius: 12px;
+            width: 7vw;
+            height: 7vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5vw;
+            border: 0px;
+        }
+
+        .btn:focus {
+            background-color: rgb(250, 127, 127);
+        }
+        p{
+            margin-top: -10px;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="big_container">
+        <h1>Jeu pierre, papier, ciseaux</h1>
+        <div class="div1">
+            <span class="span1"><i class="fa-solid fa-user"></i></span>
+            <h1>VS</h1>
+            <span class="span1"><i class="fa-solid fa-robot"></i></i></span>
+        </div>
+        <div class="div2">
+            <span class="span2" id="id1">YOU : 0</span>
+            <span class="span2" id="id2">0 : ROBOT</span>
+        </div>
+    </div>
+    <div class="choices">
+        <button class="btn" id="rock" onclick="func_choices(this)"><i class="fa-solid fa-hand-back-fist"></i></button>
+        <button class="btn" id="paper" onclick="func_choices(this)"><i class="fa-solid fa-hand"></i> </button>
+        <button class="btn" id="scissors" onclick="func_choices(this)"><i class="fa-solid fa-hand-scissors"></i></button>
+    </div>
+    <p></p>
+</body>
+
+</html>
+<script>
+    let choices_list = ["paper", "rock", "scissors"]
+    let my_counter=0
+    let ai_counter=0
+    function func_choices(btn){
+        var index= Math.floor(Math.random()*choices_list.length)
+        var my_choice=btn.id
+        var ai_choice=choices_list[index]
+        if(my_choice==ai_choice){
+            my_counter+=0
+            ai_counter+=0
+        }
+        else if((my_choice=="paper" && ai_choice=="scissors")||(my_choice=="rock" && ai_choice=="paper")|| (my_choice =="scissors" && ai_choice=="rock")){
+            ai_counter++
+        }
+        else if((my_choice=="scissors" && ai_choice=="paper") || (my_choice=="paper" && ai_choice=="rock") || (my_choice=="rock" && ai_choice=="scissors")){
+            my_counter++
+        }
+        document.getElementById("id1").textContent="YOU : "+my_counter
+        document.getElementById("id2").textContent=ai_counter+" : ROBOT"
+        document.getElementsByTagName("p")[0].textContent="your choice is "+ my_choice + " and AI choice is "+ ai_choice
+    }
+</script>
