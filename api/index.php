@@ -16,7 +16,7 @@
  *   public/docs/M202/uml/diagram1.mdj
  *   public/docs/M202/figma/maquette1.png
  *   public/docs/meta.json   (optionnel — noms complets des matières)
- *   public/images/profile.png
+ *   public/files/profile.png
  *
  * ⚠️ Si votre structure de dossiers est différente, changez juste
  * la ligne DOCS_DIR ci-dessous pour qu'elle pointe vers public/docs.
@@ -72,7 +72,7 @@ $projects = [
 //  - 'short'  : petite description (affichée sur la carte)
 //  - 'desc'   : description complète (affichée sur la page du certificat)
 //  - 'skills' : liste des compétences acquises (une ligne par compétence)
-//  - 'image'  : nom du fichier placé dans public/images/ (ex: python-essentials-1.png)
+//  - 'image'  : nom du fichier placé dans public/files/ (ex: python-essentials-1.png)
 //  - 'badge'  : lien pour voir le certificat en ligne (Credly...). Laissez ''
 //               pour un certificat papier : l'image seule, sans bouton de lien.
 $certificates = [
@@ -136,10 +136,10 @@ $skills = [
 //   'MATIERE/sous-dossier/fichier'   => 'https://...'
 // Le nom doit être identique à celui du fichier (même casse, même extension).
 $resultLinks = [
-  "M202/GIT/atelier6-stagiaires"=>"https://atelier6-three.vercel.app/",
-  "M204/JavaScript/atelier2_js_code-source"=>"https://ateliersm204.vercel.app/atelier2/atelier2_js_code-source.html",
-  "M204/JavaScript/atelier3_js_code-source"=>"https://ateliersm204.vercel.app/atelier3/atelier3_js_code-source.html",
-  "M204/React/atelier1_react"=>"https://atelier1-react-f182c6.gitlab.io/",
+  "M202/GIT/atelier6-stagiaires.html"=>"https://atelier6-three.vercel.app/",
+  "M204/JavaScript/atelier2_js_code-source.html"=>"https://ateliersm204.vercel.app/atelier2/atelier2_js_code-source.html",
+  "M204/JavaScript/atelier3_js_code-source.html"=>"https://ateliersm204.vercel.app/atelier3/atelier3_js_code-source.html",
+  "M204/React/atelier1_react.pdf"=>"https://atelier1-react-f182c6.gitlab.io/",
     // 'M201/td1.mdj'             => 'https://exemple.com/resultat-td1',
     // 'M202/uml/td_employe.mdj'  => 'https://exemple.com/resultat-employe',
 ];
@@ -785,7 +785,7 @@ if ($view === 'cert') {
     <div class="avatar-wrap rise" style="--d:.3s">
       <div class="avatar" role="button" tabindex="0" aria-pressed="false" aria-label="Afficher la photo en couleurs">
         <span aria-hidden="true">MT</span>
-        <img src="/images/profile.png" alt="Photo de Mohamed Tarchouli" onerror="this.remove()">
+        <img src="/files/profile.png" alt="Photo de Mohamed Tarchouli" onerror="this.remove()">
       </div>
       <p class="avatar-hint" aria-hidden="true">
         <?= ic('arrow-up') ?>
@@ -865,7 +865,7 @@ if ($view === 'cert') {
       </div>
       <div class="certs">
         <?php foreach ($certificates as $c):
-          $imgUrl = !empty($c['image']) ? '/images/' . rawurlencode($c['image']) : '';
+          $imgUrl = !empty($c['image']) ? '/files/' . rawurlencode($c['image']) : '';
         ?>
           <a class="cert" href="index.php?certificat=<?= urlencode($c['slug']) ?>">
             <div class="cert-thumb">
@@ -930,7 +930,7 @@ if ($view === 'cert') {
 
 <?php elseif ($view === 'cert'):
   $c      = $currentCert;
-  $imgUrl = !empty($c['image']) ? '/images/' . rawurlencode($c['image']) : '';
+  $imgUrl = !empty($c['image']) ? '/files/' . rawurlencode($c['image']) : '';
   $badge  = $c['badge'] ?? '';
 ?>
 
