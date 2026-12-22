@@ -780,6 +780,7 @@ if ($view === 'cert') {
       <div class="cta rise" style="--d:.55s">
         <a class="btn solid" href="#projets"><?= ic('folder') ?>Voir mes projets</a>
         <a class="btn ghost" href="#contact"><?= ic('mail') ?>Me contacter</a>
+        <a class="btn ghost" href="/files/<?= rawurlencode('CV_MOHAMED_TARCHOULI.pdf') ?>" download="CV_Mohamed_Tarchouli.pdf"><?= ic('download') ?>Télécharger mon CV</a>
       </div>
     </div>
     <div class="avatar-wrap rise" style="--d:.3s">
