@@ -16,7 +16,7 @@
  *   public/docs/M202/uml/diagram1.mdj
  *   public/docs/M202/figma/maquette1.png
  *   public/docs/meta.json   (optionnel — noms complets des matières)
- *   public/files/profile.png
+ *   public/images/profile.png
  *
  * ⚠️ Si votre structure de dossiers est différente, changez juste
  * la ligne DOCS_DIR ci-dessous pour qu'elle pointe vers public/docs.
@@ -72,7 +72,7 @@ $projects = [
 //  - 'short'  : petite description (affichée sur la carte)
 //  - 'desc'   : description complète (affichée sur la page du certificat)
 //  - 'skills' : liste des compétences acquises (une ligne par compétence)
-//  - 'image'  : nom du fichier placé dans public/files/ (ex: python-essentials-1.png)
+//  - 'image'  : nom du fichier placé dans public/images/ (ex: python-essentials-1.png)
 //  - 'badge'  : lien pour voir le certificat en ligne (Credly...). Laissez ''
 //               pour un certificat papier : l'image seule, sans bouton de lien.
 $certificates = [
@@ -130,6 +130,20 @@ $skills = [
     ['title' => 'Outils',                 'icon' => 'tool',      'items' => ['Git et GitHub', 'GitLab', 'Vercel', 'Jira', 'GanttProject', 'StarUML']],
 ];
 
+// LIENS "LIVE DEMO" DES EXERCICES : un bouton apparaît à côté de "Télécharger"
+// pour chaque fichier listé ici. Pour en ajouter un, ajoutez une ligne :
+//   'MATIERE/fichier.ext'            => 'https://...'
+//   'MATIERE/sous-dossier/fichier'   => 'https://...'
+// Le nom doit être identique à celui du fichier (même casse, même extension).
+$resultLinks = [
+  "M202/GIT/atelier6-stagiaires"=>"https://atelier6-three.vercel.app/",
+  "M204/JavaScript/atelier2_js_code-source"=>"https://ateliersm204.vercel.app/atelier2/atelier2_js_code-source.html",
+  "M204/JavaScript/atelier3_js_code-source"=>"https://ateliersm204.vercel.app/atelier3/atelier3_js_code-source.html",
+  "M204/React/atelier1_react"=>"https://atelier1-react-f182c6.gitlab.io/",
+    // 'M201/td1.mdj'             => 'https://exemple.com/resultat-td1',
+    // 'M202/uml/td_employe.mdj'  => 'https://exemple.com/resultat-employe',
+];
+
 // MENU : [ancre, libellé, icône]
 $nav = [
     ['accueil',     'Accueil',     'home'],
@@ -148,6 +162,14 @@ $nav = [
 /** Affiche une icône SVG définie dans le "sprite" en haut de la page. */
 function ic(string $id): string {
     return '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-' . $id . '"/></svg>';
+}
+
+/** Retourne le lien "live demo" d'un fichier (ou '' s'il n'en a pas). Seuls http(s) sont acceptés. */
+function liveLink(string $matiere, string $sub, string $file): string {
+    global $resultLinks;
+    $key = $matiere . '/' . ($sub !== '' ? $sub . '/' : '') . $file;
+    $url = $resultLinks[$key] ?? '';
+    return preg_match('#^https?://#i', $url) ? $url : '';
 }
 
 function loadMeta(): array {
@@ -456,8 +478,6 @@ if ($view === 'cert') {
   .btn.solid:hover{background:transparent;color:var(--white);}
   .btn.ghost{border-color:rgba(255,255,255,.4);color:var(--white);}
   .btn.ghost:hover{background:var(--white);color:var(--black);border-color:var(--white);}
-  .btn.cv-btn{position:relative;isolation:isolate;overflow:hidden;border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.07);color:var(--white);}
-  .btn.cv-btn:hover{background:var(--white);color:var(--black);border-color:var(--white);}
 
   .avatar{
     position:relative;flex:0 0 auto;overflow:hidden;
@@ -640,6 +660,11 @@ if ($view === 'cert') {
     transition:background .2s,color .2s;
   }
   .dl-btn:hover{background:var(--black);color:var(--white);}
+  .row-actions{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;}
+  .dl-btn.live{background:var(--black);color:var(--white);}
+  .dl-btn.live:hover{background:var(--white);color:var(--black);}
+  .dl-btn.live .ic{transition:transform .2s;}
+  .dl-btn.live:hover .ic{transform:translate(2px,-2px);}
 
   /* ---------- Mobile ---------- */
   @media (max-width:860px){
@@ -682,6 +707,7 @@ if ($view === 'cert') {
     .contact-list a{gap:12px;}
     .contact-list .label{display:none;}
     ul.exercices li{flex-wrap:wrap;}
+    .row-actions{width:100%;justify-content:flex-start;}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -754,15 +780,12 @@ if ($view === 'cert') {
       <div class="cta rise" style="--d:.55s">
         <a class="btn solid" href="#projets"><?= ic('folder') ?>Voir mes projets</a>
         <a class="btn ghost" href="#contact"><?= ic('mail') ?>Me contacter</a>
-        <a class="btn cv-btn" href="/files/<?= rawurlencode('CV_MOHAMED_TARCHOULI.pdf') ?>" download="CV_Mohamed_Tarchouli.pdf">
-          <?= ic('download') ?>Télécharger mon CV
-        </a>
       </div>
     </div>
     <div class="avatar-wrap rise" style="--d:.3s">
       <div class="avatar" role="button" tabindex="0" aria-pressed="false" aria-label="Afficher la photo en couleurs">
         <span aria-hidden="true">MT</span>
-        <img src="/files/profile.png" alt="Photo de Mohamed Tarchouli" onerror="this.remove()">
+        <img src="/images/profile.png" alt="Photo de Mohamed Tarchouli" onerror="this.remove()">
       </div>
       <p class="avatar-hint" aria-hidden="true">
         <?= ic('arrow-up') ?>
@@ -842,7 +865,7 @@ if ($view === 'cert') {
       </div>
       <div class="certs">
         <?php foreach ($certificates as $c):
-          $imgUrl = !empty($c['image']) ? '/files/' . rawurlencode($c['image']) : '';
+          $imgUrl = !empty($c['image']) ? '/images/' . rawurlencode($c['image']) : '';
         ?>
           <a class="cert" href="index.php?certificat=<?= urlencode($c['slug']) ?>">
             <div class="cert-thumb">
@@ -907,7 +930,7 @@ if ($view === 'cert') {
 
 <?php elseif ($view === 'cert'):
   $c      = $currentCert;
-  $imgUrl = !empty($c['image']) ? '/files/' . rawurlencode($c['image']) : '';
+  $imgUrl = !empty($c['image']) ? '/images/' . rawurlencode($c['image']) : '';
   $badge  = $c['badge'] ?? '';
 ?>
 
@@ -989,9 +1012,15 @@ if ($view === 'cert') {
             <span class="fname"><?= htmlspecialchars($ex['name']) ?></span>
             <span class="fsize"><?= $ex['size'] ?></span>
           </div>
-          <a class="dl-btn" href="index.php?action=download&amp;matiere=<?= urlencode($currentCode) ?>&amp;file=<?= urlencode($ex['name']) ?>">
-            <?= ic('download') ?>Télécharger
-          </a>
+          <?php $live = liveLink($currentCode, '', $ex['name']); ?>
+          <div class="row-actions">
+            <a class="dl-btn" href="index.php?action=download&amp;matiere=<?= urlencode($currentCode) ?>&amp;file=<?= urlencode($ex['name']) ?>">
+              <?= ic('download') ?>Télécharger
+            </a>
+            <?php if ($live !== ''): ?>
+              <a class="dl-btn live" href="<?= htmlspecialchars($live) ?>" target="_blank" rel="noopener">Live demo<?= ic('arrow-up-right') ?></a>
+            <?php endif; ?>
+          </div>
         </li>
       <?php endforeach; ?>
     </ul>
@@ -1012,9 +1041,15 @@ if ($view === 'cert') {
                 <span class="fname"><?= htmlspecialchars($ex['name']) ?></span>
                 <span class="fsize"><?= $ex['size'] ?></span>
               </div>
-              <a class="dl-btn" href="index.php?action=download&amp;matiere=<?= urlencode($currentCode) ?>&amp;dossier=<?= urlencode($sf['name']) ?>&amp;file=<?= urlencode($ex['name']) ?>">
-                <?= ic('download') ?>Télécharger
-              </a>
+              <?php $live = liveLink($currentCode, $sf['name'], $ex['name']); ?>
+              <div class="row-actions">
+                <a class="dl-btn" href="index.php?action=download&amp;matiere=<?= urlencode($currentCode) ?>&amp;dossier=<?= urlencode($sf['name']) ?>&amp;file=<?= urlencode($ex['name']) ?>">
+                  <?= ic('download') ?>Télécharger
+                </a>
+                <?php if ($live !== ''): ?>
+                  <a class="dl-btn live" href="<?= htmlspecialchars($live) ?>" target="_blank" rel="noopener">Live demo<?= ic('arrow-up-right') ?></a>
+                <?php endif; ?>
+              </div>
             </li>
           <?php endforeach; ?>
         </ul>
